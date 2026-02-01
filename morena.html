@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morena - Karaoke</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #d4a574 0%, #8b6f47 50%, #d4a574 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(5px, 2vw, 20px);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ========== ANIMACIONES ========== */
+        @keyframes rotate-sun {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { 
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.6),
+                           0 0 80px rgba(255, 165, 0, 0.4);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 60px rgba(255, 215, 0, 0.8),
+                           0 0 100px rgba(255, 165, 0, 0.6);
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes float-cloud-left {
+            0% { transform: translateX(-200px); opacity: 0; }
+            5% { opacity: 0.7; }
+            95% { opacity: 0.7; }
+            100% { transform: translateX(calc(100vw + 200px)); opacity: 0; }
+        }
+
+        @keyframes float-cloud-right {
+            0% { transform: translateX(calc(100vw + 200px)); opacity: 0; }
+            5% { opacity: 0.7; }
+            95% { opacity: 0.7; }
+            100% { transform: translateX(-200px); opacity: 0; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes princess-float {
+            0% {
+                transform: translateY(-100vh) translateX(var(--x-start)) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            50% {
+                transform: translateY(50vh) translateX(var(--x-mid)) rotate(180deg);
+            }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(120vh) translateX(var(--x-end)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== SOL DECORATIVO ========== */
+        .sun-decoration {
+            position: fixed;
+            top: clamp(20px, 5vw, 50px);
+            right: clamp(20px, 5vw, 50px);
+            width: clamp(60px, 12vw, 120px);
+            height: clamp(60px, 12vw, 120px);
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            animation: pulse-glow 3s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .sun-decoration::before,
+        .sun-decoration::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        
+
+        /* ========== NUBES DECORATIVAS ========== */
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 100px;
+            z-index: 0;
+            filter: blur(0.5px);
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+        }
+
+        .cloud1 {
+            width: clamp(80px, 10vw, 120px);
+            height: clamp(30px, 4vw, 45px);
+            top: 10%;
+            animation: float-cloud-left 35s linear infinite;
+        }
+
+        .cloud1::before {
+            width: 60%;
+            height: 140%;
+            top: -70%;
+            left: 15%;
+        }
+
+        .cloud1::after {
+            width: 45%;
+            height: 110%;
+            top: -50%;
+            right: 12%;
+        }
+
+        .cloud2 {
+            width: clamp(90px, 11vw, 130px);
+            height: clamp(35px, 4.5vw, 50px);
+            top: 25%;
+            animation: float-cloud-right 40s linear infinite 5s;
+        }
+
+        .cloud2::before {
+            width: 65%;
+            height: 150%;
+            top: -75%;
+            left: 18%;
+        }
+
+        .cloud2::after {
+            width: 48%;
+            height: 115%;
+            top: -55%;
+            right: 15%;
+        }
+
+        .cloud3 {
+            width: clamp(70px, 9vw, 100px);
+            height: clamp(28px, 3.5vw, 40px);
+            bottom: 30%;
+            animation: float-cloud-left 32s linear infinite 10s;
+        }
+
+        .cloud3::before {
+            width: 58%;
+            height: 135%;
+            top: -68%;
+            left: 13%;
+        }
+
+        .cloud3::after {
+            width: 43%;
+            height: 105%;
+            top: -48%;
+            right: 10%;
+        }
+
+        .cloud4 {
+            width: clamp(100px, 12vw, 140px);
+            height: clamp(38px, 5vw, 55px);
+            top: 50%;
+            animation: float-cloud-right 38s linear infinite 15s;
+        }
+
+        .cloud4::before {
+            width: 68%;
+            height: 155%;
+            top: -78%;
+            left: 20%;
+        }
+
+        .cloud4::after {
+            width: 50%;
+            height: 120%;
+            top: -58%;
+            right: 18%;
+        }
+
+        .cloud5 {
+            width: clamp(85px, 10.5vw, 125px);
+            height: clamp(33px, 4.2vw, 48px);
+            bottom: 15%;
+            animation: float-cloud-left 36s linear infinite 20s;
+        }
+
+        .cloud5::before {
+            width: 62%;
+            height: 145%;
+            top: -72%;
+            left: 16%;
+        }
+
+        .cloud5::after {
+            width: 46%;
+            height: 112%;
+            top: -52%;
+            right: 13%;
+        }
+
+        .cloud6 {
+            width: clamp(75px, 9.5vw, 110px);
+            height: clamp(30px, 3.8vw, 42px);
+            top: 70%;
+            animation: float-cloud-right 34s linear infinite 8s;
+        }
+
+        .cloud6::before {
+            width: 60%;
+            height: 138%;
+            top: -69%;
+            left: 14%;
+        }
+
+        .cloud6::after {
+            width: 44%;
+            height: 108%;
+            top: -50%;
+            right: 11%;
+        }
+
+        /* ========== EMOJIS DE PRINCESA FLOTANTES ========== */
+        .princess-emoji {
+            position: fixed;
+            font-size: clamp(30px, 5vw, 50px);
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .princess1 {
+            --x-start: 10vw;
+            --x-mid: 30vw;
+            --x-end: 15vw;
+            animation: princess-float 12s ease-in-out infinite;
+        }
+
+        .princess2 {
+            --x-start: 70vw;
+            --x-mid: 50vw;
+            --x-end: 80vw;
+            animation: princess-float 15s ease-in-out infinite 5s;
+        }
+
+        .princess3 {
+            --x-start: 40vw;
+            --x-mid: 60vw;
+            --x-end: 45vw;
+            animation: princess-float 13s ease-in-out infinite 10s;
+        }
+
+        /* ========== CONTENEDOR PRINCIPAL ========== */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: clamp(15px, 3vw, 30px);
+            padding: clamp(15px, 4vw, 40px);
+            width: 100%;
+            max-width: min(900px, 95vw);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(139, 111, 71, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            z-index: 10;
+            border: clamp(1px, 0.3vw, 3px) solid rgba(212, 165, 116, 0.3);
+        }
+
+        .container::before,
+        .container::after {
+            content: '🎵';
+            position: absolute;
+            font-size: clamp(16px, 2.5vw, 24px);
+            opacity: 0.3;
+        }
+
+        .container::before {
+            top: clamp(8px, 1.5vw, 15px);
+            left: clamp(8px, 1.5vw, 15px);
+        }
+
+        .container::after {
+            top: clamp(8px, 1.5vw, 15px);
+            right: clamp(8px, 1.5vw, 15px);
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            text-align: center;
+            margin-bottom: clamp(15px, 3vw, 30px);
+        }
+
+        .song-image-container {
+            width: clamp(120px, 25vw, 200px);
+            height: clamp(120px, 25vw, 200px);
+            margin: 0 auto clamp(10px, 2vw, 20px);
+            border-radius: clamp(10px, 2vw, 20px);
+            overflow: hidden;
+            border: clamp(2px, 0.5vw, 4px) solid #8b6f47;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.2),
+                0 0 0 clamp(4px, 1vw, 8px) rgba(212, 165, 116, 0.3),
+                0 0 0 clamp(6px, 1.5vw, 12px) rgba(139, 111, 71, 0.2);
+            background: linear-gradient(135deg, #d4a574, #c19a6b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .song-image-container:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .song-image-container::before,
+        .song-image-container::after {
+            content: '♥';
+            position: absolute;
+            color: rgba(212, 165, 116, 0.4);
+            font-size: clamp(14px, 2vw, 20px);
+            z-index: 5;
+        }
+
+        .song-image-container::before {
+            top: clamp(5px, 1vw, 10px);
+            left: clamp(5px, 1vw, 10px);
+        }
+
+        .song-image-container::after {
+            bottom: clamp(5px, 1vw, 10px);
+            right: clamp(5px, 1vw, 10px);
+        }
+
+        #songImage {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .placeholder-text {
+            color: #8b6f47;
+            text-align: center;
+            font-size: clamp(10px, 1.8vw, 14px);
+            padding: clamp(10px, 2vw, 20px);
+            line-height: 1.4;
+        }
+
+        h1 {
+            color: #8b6f47;
+            font-size: clamp(1.5em, 5vw, 2.5em);
+            margin-bottom: clamp(5px, 1vw, 10px);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .artist {
+            color: #a67c52;
+            font-size: clamp(0.9em, 2.5vw, 1.2em);
+            font-style: italic;
+        }
+
+        /* ========== CONTENEDOR DE LETRAS ========== */
+        .lyrics-container {
+            background: 
+                linear-gradient(to bottom, #fff9e6, #ffefd5),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 30px,
+                    rgba(212, 165, 116, 0.05) 30px,
+                    rgba(212, 165, 116, 0.05) 31px
+                );
+            border-radius: clamp(10px, 2vw, 20px);
+            padding: clamp(20px, 4vw, 40px) clamp(10px, 2vw, 20px);
+            min-height: clamp(100px, 20vw, 200px);
+            margin-bottom: clamp(15px, 3vw, 30px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 
+                inset 0 4px 15px rgba(139, 111, 71, 0.1),
+                0 5px 20px rgba(0, 0, 0, 0.1);
+            border: 2px dashed rgba(139, 111, 71, 0.2);
+            position: relative;
+        }
+
+        .lyrics-container::before,
+        .lyrics-container::after {
+            position: absolute;
+            font-size: clamp(20px, 4vw, 30px);
+            opacity: 0.1;
+        }
+
+        .lyrics-container::before {
+            content: '♪';
+            top: clamp(10px, 2vw, 20px);
+            left: clamp(10px, 2vw, 20px);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .lyrics-container::after {
+            content: '♫';
+            bottom: clamp(10px, 2vw, 20px);
+            right: clamp(10px, 2vw, 20px);
+            animation: float 3s ease-in-out infinite 1.5s;
+        }
+
+        .lyric-line {
+            font-size: clamp(1.2em, 4vw, 2em);
+            color: #8b6f47;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            line-height: 1.6;
+            font-weight: 500;
+            word-wrap: break-word;
+            max-width: 100%;
+            padding: 0 clamp(5px, 2vw, 10px);
+        }
+
+        .lyric-line.active {
+            opacity: 1;
+            transform: translateY(0);
+            color: #d4a574;
+            text-shadow: 2px 2px 8px rgba(212, 165, 116, 0.4);
+            font-size: clamp(1.4em, 4.5vw, 2.3em);
+        }
+
+        /* ========== CONTROLES ========== */
+        .controls {
+            background: linear-gradient(135deg, #8b6f47, #a67c52);
+            border-radius: clamp(10px, 2vw, 20px);
+            padding: clamp(12px, 2.5vw, 25px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-container {
+            margin-bottom: clamp(10px, 2vw, 20px);
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: clamp(0.7em, 1.5vw, 0.9em);
+            margin-bottom: clamp(4px, 1vw, 8px);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: clamp(10px, 1.5vw, 12px);
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            overflow: visible;
+            touch-action: none;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar-container:hover,
+        .progress-bar-container:active {
+            height: clamp(12px, 2vw, 16px);
+            transition: height 0.2s;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #FFD700 0%,
+                #FFA500 30%,
+                #FFD700 50%,
+                #FFA500 70%,
+                #FFD700 100%
+            );
+            background-size: 200% 100%;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.1s linear;
+            position: relative;
+            animation: shimmer 3s linear infinite;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: clamp(14px, 2vw, 18px);
+            height: clamp(14px, 2vw, 18px);
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.3),
+                0 0 0 3px rgba(255, 255, 255, 0.5),
+                0 0 15px rgba(255, 215, 0, 0.6);
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(8px, 2vw, 15px);
+            margin-bottom: clamp(10px, 2vw, 20px);
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: white;
+            border: none;
+            width: clamp(45px, 8vw, 60px);
+            height: clamp(45px, 8vw, 60px);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: #8b6f47;
+            font-size: clamp(18px, 3vw, 24px);
+            flex-shrink: 0;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .play-btn {
+            width: clamp(60px, 10vw, 80px);
+            height: clamp(60px, 10vw, 80px);
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            font-size: clamp(24px, 4vw, 32px);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 2vw, 15px);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .volume-icon {
+            color: white;
+            font-size: clamp(18px, 3vw, 24px);
+        }
+
+        .volume-slider {
+            width: clamp(80px, 20vw, 150px);
+            min-width: 80px;
+            height: clamp(6px, 1vw, 8px);
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: clamp(16px, 2.5vw, 20px);
+            height: clamp(16px, 2.5vw, 20px);
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: clamp(16px, 2.5vw, 20px);
+            height: clamp(16px, 2.5vw, 20px);
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        #volumePercent {
+            color: white;
+            font-size: clamp(0.8em, 1.5vw, 0.9em);
+        }
+
+        /* ========== RESPONSIVE EXTREMO ========== */
+        
+        /* Pantallas muy grandes */
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1000px;
+            }
+        }
+
+        /* Landscape en móviles */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .song-image-container {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .lyrics-container {
+                min-height: 80px;
+                padding: 15px 10px;
+            }
+            
+            h1 {
+                font-size: 1.3em;
+            }
+            
+            .sun-decoration {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        /* Soporte táctil mejorado */
+        @media (hover: none) and (pointer: coarse) {
+            .control-btn,
+            .upload-btn {
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .progress-bar-container {
+                height: 16px;
+            }
+
+            .progress-bar::after {
+                width: 22px;
+                height: 22px;
+            }
+        }
+
+        /* Ultra alta resolución */
+        @media (min-width: 2000px) {
+            body {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sol decorativo con rayos animados -->
+    <div class="sun-decoration"></div>
+    
+    <!-- Nubes flotantes -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+    <div class="cloud cloud4"></div>
+    <div class="cloud cloud5"></div>
+    <div class="cloud cloud6"></div>
+    <div class="cloud cloud7"></div>
+    <div class="cloud cloud8"></div>
+    <div class="cloud cloud9"></div>
+    
+    <!-- Emojis de princesa flotantes -->
+    <div class="princess-emoji princess1">👸🏽</div>
+    <div class="princess-emoji princess2">👸🏽</div>
+    <div class="princess-emoji princess3">👸🏽</div>
+    <div class="princess-emoji princess4">👸🏽</div>
+    <div class="princess-emoji princess5">👸🏽</div>
+    <div class="princess-emoji princess6">👸🏽</div>
+    <div class="princess-emoji princess7">👸🏽</div>
+    <div class="princess-emoji princess8">👸🏽</div>
+    <div class="princess-emoji princess9">👸🏽</div>
+    
+    <div class="container">
+        <div class="header">
+            <!-- ==========================================
+                 🖼️ IMAGEN DE LA CANCIÓN
+                 
+                 OPCIÓN 1: URL de imagen online
+                 Ejemplo: src="https://tu-sitio.com/imagen.jpg"
+                 
+                 OPCIÓN 2: Convertir tu imagen a Base64 
+                 (usa https://base64.guru/converter/encode/image)
+                 Ejemplo: src="data:image/jpeg;base64,/9j/4AAQ..."
+                 
+                 OPCIÓN 3: Archivo local (mismo folder)
+                 Ejemplo: src="mi-imagen.jpg"
+                 
+                 ⬇️ CAMBIA EL SRC EN LA LÍNEA 756 ⬇️
+                 ========================================== -->
+            <div class="song-image-container">
+                <img id="songImage" 
+                     src="morena.png" 
+                     alt="Portada de la canción"
+                     style="display: none;">
+                <div class="placeholder-text" id="placeholder">
+                    🎵 Agrega tu imagen editando el src en la línea 756 del código 🎵
+                </div>
+            </div>
+            <h1>Morena</h1>
+            <p class="artist">Chico Cometa</p>
+        </div>
+
+        <!-- ==========================================
+             📝 LETRAS SINCRONIZADAS
+             Aquí aparecen las letras automáticamente
+             ========================================== -->
+        <div class="lyrics-container">
+            <div class="lyric-line" id="lyrics"></div>
+        </div>
+
+        <!-- ==========================================
+             🎛️ CONTROLES DEL REPRODUCTOR
+             ========================================== -->
+        <div class="controls">
+            <div class="progress-container">
+                <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+                <div class="progress-bar-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="buttons-container">
+                <button class="control-btn" id="rewindBtn" title="Retroceder 10s">⏪</button>
+                <button class="control-btn play-btn" id="playBtn">▶</button>
+                <button class="control-btn" id="forwardBtn" title="Adelantar 10s">⏩</button>
+            </div>
+
+            <div class="volume-container">
+                <span class="volume-icon">🔊</span>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="80">
+                <span id="volumePercent">80%</span>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             🎵 ARCHIVO DE AUDIO
+             
+             OPCIÓN 1: Archivo local (misma carpeta)
+             Ejemplo: src="morena_audio.mp3"
+             
+             OPCIÓN 2: URL de audio online
+             Ejemplo: src="https://tu-sitio.com/audio.mp3"
+             
+             OPCIÓN 3: Audio en Base64 (archivos pequeños)
+             Ejemplo: src="data:audio/mp3;base64,//uQx..."
+             
+             ⬇️ CAMBIA EL SRC EN LA LÍNEA 818 ⬇️
+             ========================================== -->
+        <audio id="audio" preload="auto" src="morena audio.mp3"></audio>
+    </div>
+
+    <script>
+        // ==========================================
+        // 📝 SINCRONIZACIÓN DE LETRAS
+        // start: segundo donde empieza
+        // end: segundo donde termina
+        // text: la letra que aparece
+        // ==========================================
+        const lyrics =  [
+    { start: 14, end: 23, text: "Qué perdido estoy en tus ojos de miel" },
+    { start: 24, end: 32, text: "Yo te doy mi amor, espero que tú también" },
+    { start: 33, end: 41, text: "Una hermosa flor una mañana yo corté" },
+    { start: 42, end: 46, text: "y me acordé de vos" },
+    { start: 47, end: 55, text: "Morena linda, ojos de miel" },
+    { start: 56, end: 65, text: "Oh morena, dulzura sin par" },
+    { start: 66, end: 74, text: "Mi alma te busca y no te deja de amar" },
+    { start: 75, end: 89, text: "Morena, dulzura sin par" },
+    { start: 90, end: 104, text: "mi alma te busca y no te deja de amar" },
+    { start: 149, end: 160, text: "La luna creo te envidió" },
+    { start: 161, end: 173, text: "porque le di sin cesar que tú eres más bella" },
+    { start: 174, end: 184, text: "La luna también preguntó" },
+    { start: 185, end: 196, text: "qué estaba yo haciendo y cómo me enamoró" },
+    { start: 197, end: 211, text: "Morena, dulzura sin par" },
+    { start: 212, end: 226, text: "mi alma te busca y no te deja de amar" },
+    { start: 227, end: 237, text: "Morena, te quiero cantar" },
+    { start: 238, end: 255, text: "las más bellas canciones y para siempre te amaré" }
+];
+        // ==========================================
+        // 🎛️ ELEMENTOS DEL DOM
+        // ==========================================
+        const audio = document.getElementById('audio');
+        const playBtn = document.getElementById('playBtn');
+        const rewindBtn = document.getElementById('rewindBtn');
+        const forwardBtn = document.getElementById('forwardBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const lyricsEl = document.getElementById('lyrics');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumePercent = document.getElementById('volumePercent');
+        const songImage = document.getElementById('songImage');
+        const placeholder = document.getElementById('placeholder');
+
+        // ==========================================
+        // 🖼️ VERIFICAR SI HAY IMAGEN
+        // ==========================================
+        if (songImage.src && songImage.src !== window.location.href) {
+            songImage.style.display = 'block';
+            placeholder.style.display = 'none';
+        }
+
+        // ==========================================
+        // 🎵 CONFIGURACIÓN INICIAL
+        // ==========================================
+        audio.volume = 0.8;
+
+        // ==========================================
+        // ▶️ PLAY/PAUSA
+        // ==========================================
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playBtn.textContent = '⏸';
+            } else {
+                audio.pause();
+                playBtn.textContent = '▶';
+            }
+        });
+
+        // ==========================================
+        // ⏪ RETROCEDER 10 SEGUNDOS
+        // ==========================================
+        rewindBtn.addEventListener('click', () => {
+            audio.currentTime = Math.max(0, audio.currentTime - 10);
+        });
+
+        // ==========================================
+        // ⏩ ADELANTAR 10 SEGUNDOS
+        // ==========================================
+        forwardBtn.addEventListener('click', () => {
+            audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+        });
+
+        // ==========================================
+        // 📊 ACTUALIZAR BARRA Y LETRAS
+        // ==========================================
+        audio.addEventListener('timeupdate', () => {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = progress + '%';
+            
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+            updateLyrics(audio.currentTime);
+        });
+
+        // ==========================================
+        // ⏱️ DURACIÓN TOTAL
+        // ==========================================
+        audio.addEventListener('loadedmetadata', () => {
+            durationEl.textContent = formatTime(audio.duration);
+        });
+
+        // ==========================================
+        // 🖱️ CLICK EN BARRA DE PROGRESO
+        // ==========================================
+        progressContainer.addEventListener('click', (e) => {
+            const rect = progressContainer.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        });
+
+        // ==========================================
+        // 🔊 CONTROL DE VOLUMEN
+        // ==========================================
+        volumeSlider.addEventListener('input', (e) => {
+            const volume = e.target.value / 100;
+            audio.volume = volume;
+            volumePercent.textContent = e.target.value + '%';
+        });
+
+        // ==========================================
+        // ⏱️ FORMATEAR TIEMPO (MM:SS)
+        // ==========================================
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // ==========================================
+        // 🎤 ACTUALIZAR LETRAS
+        // ==========================================
+        function updateLyrics(currentTime) {
+            let currentLyric = null;
+            
+            for (let lyric of lyrics) {
+                if (currentTime >= lyric.start && currentTime <= lyric.end) {
+                    currentLyric = lyric;
+                    break;
+                }
+            }
+            
+            if (currentLyric) {
+                if (lyricsEl.textContent !== currentLyric.text) {
+                    lyricsEl.textContent = currentLyric.text;
+                    lyricsEl.classList.add('active');
+                }
+            } else {
+                lyricsEl.classList.remove('active');
+                if (!lyricsEl.classList.contains('active')) {
+                    setTimeout(() => {
+                        if (!lyricsEl.classList.contains('active')) {
+                            lyricsEl.textContent = '🎵';
+                        }
+                    }, 500);
+                }
+            }
+        }
+
+        // ==========================================
+        // 🔄 REINICIAR AL TERMINAR
+        // ==========================================
+        audio.addEventListener('ended', () => {
+            playBtn.textContent = '▶';
+            audio.currentTime = 0;
+        });
+    </script>
+</body>
+</html>
